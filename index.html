@@ -493,12 +493,17 @@ function findByShareId(id) {
          setVideoUrl(null);
     });
 
+   fetch("https://video-list.jazzperfume7.workers.dev")
+  .then(function (res) {
+    return res.json();
+  })
+  .then(function (data) {
+    videos = data;
     createRows();
-    const openId = new URLSearchParams(window.location.search).get("v");
-    if (openId) {
-      const linked = findByShareId(openId);
-      if (linked) openPlayer(linked);
-    }
+  })
+  .catch(function (err) {
+    console.log("Worker error:", err);
+  });
   </script>
 </body>
 </html> 
