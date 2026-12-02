@@ -1,4 +1,4 @@
- const videos = {
+ var videos = {
       latest: [],
       education: [
         {
