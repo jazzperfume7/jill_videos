@@ -498,11 +498,14 @@ function findByShareId(id) {
     return res.json();
   })
   .then(function (data) {
-    videos = data;
+    videos.latest = videos.latest.concat(data.latest || []);
+    videos.education = videos.education.concat(data.education || []);
+    videos.entertainment = videos.entertainment.concat(data.entertainment || []);
     createRows();
   })
   .catch(function (err) {
     console.log("Worker error:", err);
+    createRows();
   });
   </script>
 </body>
