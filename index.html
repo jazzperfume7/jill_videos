@@ -206,7 +206,12 @@
     @media (max-width: 768px) {
       .navbar, .hero, .row { padding-left: 20px; padding-right: 20px; }
       .hero-content h1 { font-size: 32px; }
-      .poster { min-width: 160px; height: 100px; }
+      .poster {
+        min-width: 160px;
+        height: 160px;
+        aspect-ratio: 16 / 9;
+        height: auto;
+        }
       .modal-content video,
       .modal-content iframe,
       .play-overlay { height: 250px; }
