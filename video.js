@@ -5,7 +5,7 @@
           title: "My Education Video",
           type: "video",
           videoUrl:"https://cdn2.slicedrivp.com/videos/18649.mp4",
-          thumbnail:"https://picsum.photos/1600/900?random=22",
+          thumbnail:"https://i.detik.watch/image/ySg7LOzu5.jpg",
       parts:[
         {title:"part 1",
           videoUrl:"https://cdn2.slicedrivp.com/videos/18649.mp4",
