@@ -21,7 +21,7 @@
           title: "My Own Video 1",
           type: "video",
           videoUrl: "https://pixeldrain.com/api/file/6YsTpYuY",
-          thumbnail:"https://picsum.photos/id/1015/400/225"
+          thumbnail:"https://i.postimg.cc/W15kC1ph/Screenshot-2026-12-08-190008.png"
         },
         {
           title: "My Own Video 2",
