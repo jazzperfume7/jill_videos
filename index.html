@@ -426,20 +426,33 @@
       }
     });
 
-    fetch("https://video-list.jazzperfume7.workers.dev")
-      .then(function (res) {
-        return res.json();
-      })
-      .then(function (data) {
-        videos.latest = videos.latest.concat(data.latest || []);
-        videos.education = videos.education.concat(data.education || []);
-        videos.entertainment = videos.entertainment.concat(data.entertainment || []);
-        createRows();
-      })
-      .catch(function (err) {
-        console.log("Worker error:", err);
-        createRows();
-      });
-  </script>
+  <script>
+  // ========== Videos Initial Setup ==========
+  let videos = {
+    latest: [],
+    education: [],
+    entertainment: []
+  };
+
+  // ========== VAST Tag URL ==========
+  const VAST_TAG_URL = "https://s.magsrv.com/v1/vast.php?id=6185026";
+  // =====================================
+
+  // ... functions (shareId, setVideoUrl, createRows, openPlayer, closePlayer) ...
+
+  // ========== Local JSON Fetch ==========
+  fetch("videos.json")
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      videos.latest = data.latest || [];
+      videos.education = data.education || [];
+      videos.entertainment = data.entertainment || [];
+      createRows();
+    })
+    .catch(function (err) {
+      console.log("JSON fetch error:", err);
+      createRows();
+    });
+</script>
 </body>
 </html>
