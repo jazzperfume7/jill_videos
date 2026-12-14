@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Video Hub</title>
   <meta name="6a97888e-site-verification" content="67ca42bae393bef64b71326aa5f36f8f">
+  
+  <!-- Video.js CSS -->
+  <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+  
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -48,7 +52,7 @@
     .poster {
       min-width: 280px;
       width: 280px;
-      aspect-ratio:9 / 16;
+      aspect-ratio: 9 / 16;
       height: auto;
       flex-shrink: 0;
       border-radius: 6px;
@@ -61,8 +65,7 @@
       background-position: center;
       background-repeat: no-repeat;
     }
-    .poster:hover { transform: scale(1.08); z-index: 10; 
-      }
+    .poster:hover { transform: scale(1.08); z-index: 10; }
     .poster-title {
       position: absolute;
       bottom: 0; left: 0; right: 0;
@@ -92,7 +95,8 @@
       position: relative;
     }
     .modal-content video,
-    .modal-content iframe {
+    .modal-content iframe,
+    .video-js {
       width: 100%;
       height: 500px;
       object-fit: contain;
@@ -109,61 +113,40 @@
       z-index: 20;
     }
 
-    /* Play Button Overlay */
-    .play-overlay {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%;
-      height: 500px;
-      background: rgba(0,0,0,0.75);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      border-radius: 8px;
-      z-index: 10;
-    }
-    .play-btn {
-      width: 90px;
-      height: 90px;
-      background: #e50914;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      transition: transform 0.2s;
-      border: none;
-    }
-    .play-btn:hover { transform: scale(1.1); }
-    .play-btn::after {
-      content: "";
-      display: block;
-      width: 0;
-      height: 0;
-      border-top: 18px solid transparent;
-      border-bottom: 18px solid transparent;
-      border-left: 30px solid white;
-      margin-left: 6px;
-    }
-    .click-text {
-      margin-top: 18px;
-      font-size: 16px;
-      color: #fff;
-      font-weight: 500;
-    }
-    .timer-text {
+    /* Download Button */
+    .download-section {
       margin-top: 20px;
-      font-size: 32px;
-      font-weight: bold;
-      color: #e50914;
+      text-align: center;
       display: none;
     }
-    .timer-info {
-      margin-top: 10px;
-      font-size: 14px;
-      color: #ccc;
-      display: none;
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #e50914, #b00610);
+      color: white;
+      padding: 14px 30px;
+      border: none;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4);
+    }
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(229, 9, 20, 0.6);
+      background: linear-gradient(135deg, #ff1a25, #e50914);
+    }
+    .download-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+    }
+    .download-btn:active {
+      transform: translateY(0);
     }
 
     /* Parts Section */
@@ -212,10 +195,10 @@
         height: 160px;
         aspect-ratio: 9 / 16;
         height: auto;
-        }
+      }
       .modal-content video,
       .modal-content iframe,
-      .play-overlay { height: 250px; }
+      .video-js { height: 250px; }
     }
   </style>
 </head>
@@ -241,12 +224,12 @@
       
       <div id="playerContainer" style="position: relative;"></div>
 
-      <!-- Play Button + Timer Overlay -->
-      <div class="play-overlay" id="playOverlay">
-        <button class="play-btn" id="playBtn"></button>
-        <div class="click-text">CLICK AND WAIT 10 SECONDS</div>
-        <div class="timer-text" id="timerText">10</div>
-        <div class="timer-info" id="timerInfo">Visit the site to unlock the video</div>
+      <!-- Download Button (Video ku kezha) -->
+      <div class="download-section" id="downloadSection">
+        <a class="download-btn" id="downloadBtn" href="#" download>
+          <svg viewBox="0 0 24 24"><path d="M12 3v10.55l3.5-3.5 1.42 1.42L11 17.4l-5.92-5.93 1.42-1.42 3.5 3.5V3h2zM5 19h14v2H5v-2z"/></svg>
+          Download Video
+        </a>
       </div>
 
       <!-- Multiple Parts Section -->
@@ -257,45 +240,44 @@
     </div>
   </div>
 
-  <script src="video.js"></script>
+  <!-- Video.js + VAST Plugin -->
+  <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/videojs-vast-vpaid@latest/dist/videojs-vast-vpaid.min.js"></script>
 
   <script>
-    // ========== உங்க website link ==========
-    const YOUR_WEBSITE = "https://uplcm.com/4/12103150";   // ← இதை மாத்துங்க
-    // ======================================
+    // ========== VAST Tag URL (ExoClick) ==========
+    const VAST_TAG_URL = "https://s.magsrv.com/v1/vast.php?id=6185026";
+    // =============================================
 
-    let countdownInterval = null;
-    let timeLeft = 20;
     let currentVideo = null;
-    let timerStarted = false;
-    let isTimerRunning = false;
+    let currentPlayer = null;
 
     function shareId(catKey, video, index) {
-  if (video.id) return video.id;
-  const slug = (video.title || "video")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  return catKey + "-" + (slug || index);
-}
-
-function setVideoUrl(id) {
-  const url = new URL(window.location.href);
-  if (id) url.searchParams.set("v", id);
-  else url.searchParams.delete("v");
-  history.replaceState(null, "", url);
-}
-
-function findByShareId(id) {
-  const keys = Object.keys(videos);
-  for (let c = 0; c < keys.length; c++) {
-    const list = videos[keys[c]];
-    for (let i = 0; i < list.length; i++) {
-      if (shareId(keys[c], list[i], i) === id) return list[i];
+      if (video.id) return video.id;
+      const slug = (video.title || "video")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      return catKey + "-" + (slug || index);
     }
-  }
-  return null;
-}
+
+    function setVideoUrl(id) {
+      const url = new URL(window.location.href);
+      if (id) url.searchParams.set("v", id);
+      else url.searchParams.delete("v");
+      history.replaceState(null, "", url);
+    }
+
+    function findByShareId(id) {
+      const keys = Object.keys(videos);
+      for (let c = 0; c < keys.length; c++) {
+        const list = videos[keys[c]];
+        for (let i = 0; i < list.length; i++) {
+          if (shareId(keys[c], list[i], i) === id) return list[i];
+        }
+      }
+      return null;
+    }
 
     function createRows() {
       const container = document.getElementById('rows-container');
@@ -319,58 +301,76 @@ function findByShareId(id) {
         const postersDiv = document.getElementById(`${cat.key}-posters`);
 
         videos[cat.key].forEach((video, index) => {
-  const poster = document.createElement('div');
-  poster.className = 'poster';
-  video._shareId = shareId(cat.key, video, index);
+          const poster = document.createElement('div');
+          poster.className = 'poster';
+          video._shareId = shareId(cat.key, video, index);
 
-  if (video.type === "youtube") {
-    poster.style.backgroundImage = `url(https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg)`;
-  } else {
-    poster.style.backgroundImage = `url(${video.thumbnail})`;
-  }
+          if (video.type === "youtube") {
+            poster.style.backgroundImage = `url(https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg)`;
+          } else {
+            poster.style.backgroundImage = `url(${video.thumbnail})`;
+          }
 
-  poster.innerHTML = `<div class="poster-title">${video.title}</div>`;
-  poster.onclick = () => openPlayer(video);
-  postersDiv.appendChild(poster);
-});
-  });
+          poster.innerHTML = `<div class="poster-title">${video.title}</div>`;
+          poster.onclick = () => openPlayer(video);
+          postersDiv.appendChild(poster);
+        });
+      });
     }
 
     function openPlayer(video) {
       currentVideo = video;
-      timerStarted = false;
-      isTimerRunning = false;
-      timeLeft = 20;
 
       const modal = document.getElementById('playerModal');
       const container = document.getElementById('playerContainer');
-      const overlay = document.getElementById('playOverlay');
-      const timerText = document.getElementById('timerText');
-      const timerInfo = document.getElementById('timerInfo');
-      const playBtn = document.getElementById('playBtn');
+      const downloadSection = document.getElementById('downloadSection');
+      const downloadBtn = document.getElementById('downloadBtn');
       const partsSection = document.getElementById('partsSection');
       const partsList = document.getElementById('partsList');
 
+      // Destroy previous player if exists
+      if (currentPlayer) {
+        currentPlayer.dispose();
+        currentPlayer = null;
+      }
+
       container.innerHTML = "";
-      clearInterval(countdownInterval);
 
-      // Reset overlay
-      timerText.style.display = "none";
-      timerInfo.style.display = "none";
-      timerText.innerText = "10";
-      playBtn.style.display = "flex";
-      overlay.style.display = "flex";
-
-      // Create video element
+      // YouTube or MP4 player
       if (video.type === "youtube") {
-        container.innerHTML = `<iframe id="mainVideo" src="" allowfullscreen allow="autoplay"></iframe>`;
+        container.innerHTML = `<iframe id="mainVideo" src="https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0" allowfullscreen allow="autoplay" style="width:100%; height:500px; border-radius:8px; background:#000; border:none;"></iframe>`;
       } else {
         container.innerHTML = `
-          <video id="mainVideo" controls controlslist="nodownload" 
+          <video id="mainVideo" class="video-js vjs-default-skin" controls
                  style="width:100%; height:500px; border-radius:8px; background:#000;">
             <source src="${video.videoUrl}" type="video/mp4">
           </video>
         `;
+
+        // Video.js + VAST initialization
+        currentPlayer = videojs('mainVideo', {
+          controls: true,
+          autoplay: true,
+          preload: 'auto'
+        });
+
+        // VAST ad integration
+        currentPlayer.vastClient({
+          adTagUrl: VAST_TAG_URL,
+          playAdAlways: true,
+          adCancelTimeout: 5000,
+          adsEnabled: true
+        });
+      }
+
+      // Download button setup — video ku kezha show aagum
+      downloadSection.style.display = "block";
+      if (video.type === "youtube") {
+        downloadBtn.href = `https://www.youtube.com/watch?v=${video.youtubeId}`;
+        downloadBtn.download = "";
+      } else {
+        downloadBtn.href = video.videoUrl;
+        downloadBtn.download = (video.title || "video") + ".mp4";
       }
 
       // Show Parts if available
@@ -386,13 +386,12 @@ function findByShareId(id) {
             <div class="part-name">${part.title}</div>
           `;
           card.onclick = () => {
-            // Part click → அந்த part-ஐ main video-ஆ load பண்ணு
             openPlayer({
               title: part.title,
               type: "video",
               videoUrl: part.videoUrl,
               thumbnail: part.thumbnail,
-              parts: video.parts   // same parts list keep பண்ணுறோம்
+              parts: video.parts
             });
           };
           partsList.appendChild(card);
@@ -405,94 +404,14 @@ function findByShareId(id) {
       setVideoUrl(video._shareId);
     }
 
-    // Play button click
-    document.getElementById('playBtn').addEventListener('click', function() {
-      window.open(YOUR_WEBSITE, '_blank');
-      startTimer();
-    });
-
-    function startTimer() {
-      const playBtn = document.getElementById('playBtn');
-      const timerText = document.getElementById('timerText');
-      const timerInfo = document.getElementById('timerInfo');
-
-      playBtn.style.display = "none";
-      document.querySelector('.click-text').style.display = "none";
-      timerText.style.display = "block";
-      timerInfo.style.display = "block";
-
-      timerStarted = true;
-      isTimerRunning = true;
-      timeLeft = 10;
-      timerText.innerText = timeLeft;
-
-      clearInterval(countdownInterval);
-
-      countdownInterval = setInterval(() => {
-        if (!isTimerRunning) return;
-
-        timeLeft--;
-        timerText.innerText = timeLeft;
-
-        if (timeLeft <= 0) {
-          clearInterval(countdownInterval);
-          isTimerRunning = false;
-          document.getElementById('playOverlay').style.display = "none";
-          startVideo();
-        }
-      }, 1000);
-    }
-
-    function handleReturnToPage() {
-      if (timerStarted && isTimerRunning && timeLeft > 0) {
-        clearInterval(countdownInterval);
-        isTimerRunning = false;
-
-        setTimeout(() => {
-          const playBtn = document.getElementById('playBtn');
-          const timerText = document.getElementById('timerText');
-          const timerInfo = document.getElementById('timerInfo');
-          const clickText = document.querySelector('.click-text');
-
-          if (playBtn) {
-            playBtn.style.display = "flex";
-            if (clickText) clickText.style.display = "block";
-            timerText.style.display = "none";
-            timerInfo.style.display = "none";
-            timerText.innerText = "10";
-          }
-        }, 1000);
-      }
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') handleReturnToPage();
-    });
-    window.addEventListener('focus', handleReturnToPage);
-    window.addEventListener('pageshow', handleReturnToPage);
-
-    function startVideo() {
-      const video = currentVideo;
-      const mainVideo = document.getElementById('mainVideo');
-
-      if (video.type === "youtube") {
-        mainVideo.src = `https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0`;
-      } else {
-        mainVideo.play();
-      }
-    }
-
     function closePlayer() {
-      clearInterval(countdownInterval);
-      timerStarted = false;
-      isTimerRunning = false;
+      if (currentPlayer) {
+        currentPlayer.dispose();
+        currentPlayer = null;
+      }
       document.getElementById('playerModal').classList.remove('active');
       document.getElementById('playerContainer').innerHTML = "";
-      document.getElementById('playOverlay').style.display = "flex";
-      document.getElementById('playBtn').style.display = "flex";
-      document.querySelector('.click-text').style.display = "block";
-      document.getElementById('timerText').style.display = "none";
-      document.getElementById('timerInfo').style.display = "none";
+      document.getElementById('downloadSection').style.display = "none";
       document.getElementById('partsSection').style.display = "none";
     }
 
@@ -501,24 +420,26 @@ function findByShareId(id) {
     });
 
     document.getElementById('playerModal').addEventListener('click', e => {
-      if (e.target.id === 'playerModal') closePlayer();
-         setVideoUrl(null);
+      if (e.target.id === 'playerModal') {
+        closePlayer();
+        setVideoUrl(null);
+      }
     });
 
-   fetch("https://video-list.jazzperfume7.workers.dev")
-  .then(function (res) {
-    return res.json();
-  })
-  .then(function (data) {
-    videos.latest = videos.latest.concat(data.latest || []);
-    videos.education = videos.education.concat(data.education || []);
-    videos.entertainment = videos.entertainment.concat(data.entertainment || []);
-    createRows();
-  })
-  .catch(function (err) {
-    console.log("Worker error:", err);
-    createRows();
-  });
+    fetch("https://video-list.jazzperfume7.workers.dev")
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (data) {
+        videos.latest = videos.latest.concat(data.latest || []);
+        videos.education = videos.education.concat(data.education || []);
+        videos.entertainment = videos.entertainment.concat(data.entertainment || []);
+        createRows();
+      })
+      .catch(function (err) {
+        console.log("Worker error:", err);
+        createRows();
+      });
   </script>
 </body>
-</html> 
+</html>
