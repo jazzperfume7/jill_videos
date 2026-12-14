@@ -249,6 +249,17 @@
     const VAST_TAG_URL = "https://s.magsrv.com/v1/vast.php?id=6185026";
     // =============================================
 
+    // ========== Videos JSON Website URL ==========
+    // Ippo neenga videos.json upload pannirukura website URL
+    const VIDEOS_JSON_URL = "https://video-list.jazzperfume7.workers.dev";
+    // =============================================
+
+    let videos = {
+      latest: [],
+      education: [],
+      entertainment: []
+    };
+
     let currentVideo = null;
     let currentPlayer = null;
 
@@ -426,33 +437,19 @@
       }
     });
 
-  <script>
-  // ========== Videos Initial Setup ==========
-  let videos = {
-    latest: [],
-    education: [],
-    entertainment: []
-  };
-
-  // ========== VAST Tag URL ==========
-  const VAST_TAG_URL = "https://s.magsrv.com/v1/vast.php?id=6185026";
-  // =====================================
-
-  // ... functions (shareId, setVideoUrl, createRows, openPlayer, closePlayer) ...
-
-  // ========== Local JSON Fetch ==========
-  fetch("videos.json")
-    .then(function (res) { return res.json(); })
-    .then(function (data) {
-      videos.latest = data.latest || [];
-      videos.education = data.education || [];
-      videos.entertainment = data.entertainment || [];
-      createRows();
-    })
-    .catch(function (err) {
-      console.log("JSON fetch error:", err);
-      createRows();
-    });
-</script>
+    // ========== Website La Irundhu Videos JSON Fetch ==========
+    fetch(VIDEOS_JSON_URL)
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        videos.latest = data.latest || [];
+        videos.education = data.education || [];
+        videos.entertainment = data.entertainment || [];
+        createRows();
+      })
+      .catch(function (err) {
+        console.log("JSON fetch error:", err);
+        createRows();
+      });
+  </script>
 </body>
 </html>
