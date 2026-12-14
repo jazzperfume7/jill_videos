@@ -6,9 +6,6 @@
   <title>My Video Hub</title>
   <meta name="6a97888e-site-verification" content="67ca42bae393bef64b71326aa5f36f8f">
   
-  <!-- Video.js CSS -->
-  <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
-  
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -94,16 +91,29 @@
       max-width: 900px;
       position: relative;
     }
-    .modal-content video,
-    .modal-content iframe,
-    .video-js {
+
+    /* Player Stage */
+    .player-stage {
       width: 100%;
-      height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+    }
+
+    /* Dynamic Video Player */
+    #mainVideo {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: calc(100vh - 220px);
       object-fit: contain;
       border: none;
       border-radius: 8px;
       background: #000;
     }
+
     .close-btn {
       position: absolute;
       top: -40px; right: 0;
@@ -196,9 +206,6 @@
         aspect-ratio: 9 / 16;
         height: auto;
       }
-      .modal-content video,
-      .modal-content iframe,
-      .video-js { height: 250px; }
     }
   </style>
 </head>
@@ -222,9 +229,9 @@
     <div class="modal-content">
       <span class="close-btn" onclick="closePlayer()">&times;</span>
       
-      <div id="playerContainer" style="position: relative;"></div>
+      <div id="playerContainer" class="player-stage" style="position: relative;"></div>
 
-      <!-- Download Button (Video ku kezha) -->
+      <!-- Download Button -->
       <div class="download-section" id="downloadSection">
         <a class="download-btn" id="downloadBtn" href="#" download>
           <svg viewBox="0 0 24 24"><path d="M12 3v10.55l3.5-3.5 1.42 1.42L11 17.4l-5.92-5.93 1.42-1.42 3.5 3.5V3h2zM5 19h14v2H5v-2z"/></svg>
@@ -239,10 +246,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Video.js + VAST Plugin (Correct CDN) -->
-  <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/videojs-vast-vpaid@latest/dist/videojs-vast-vpaid.min.js"></script>
 
   <script>
     // ========== VAST Tag URL (ExoClick) ==========
@@ -315,17 +318,39 @@
           poster.className = 'poster';
           video._shareId = shareId(cat.key, video, index);
 
-          if (video.type === "youtube") {
-            poster.style.backgroundImage = `url(https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg)`;
-          } else {
-            poster.style.backgroundImage = `url(${video.thumbnail})`;
-          }
+          // YouTube logic removed - Directly use thumbnail
+          poster.style.backgroundImage = `url(${video.thumbnail})`;
 
           poster.innerHTML = `<div class="poster-title">${video.title}</div>`;
           poster.onclick = () => openPlayer(video);
           postersDiv.appendChild(poster);
         });
       });
+    }
+
+    function fitPlayerToVideo() {
+      const media = document.getElementById("mainVideo");
+      const stage = document.getElementById("playerContainer");
+
+      if (!media || !stage || !media.videoWidth || !media.videoHeight) {
+        return;
+      }
+
+      const maxWidth = Math.max(1, stage.clientWidth);
+      const maxHeight = Math.max(220, Math.min(720, window.innerHeight - 230));
+
+      const videoRatio = media.videoWidth / media.videoHeight;
+
+      let width = maxWidth;
+      let height = width / videoRatio;
+
+      if (height > maxHeight) {
+        height = maxHeight;
+        width = height * videoRatio;
+      }
+
+      media.style.width = `${Math.floor(width)}px`;
+      media.style.height = `${Math.floor(height)}px`;
     }
 
     function openPlayer(video) {
@@ -346,37 +371,38 @@
 
       container.innerHTML = "";
 
-      // YouTube or MP4 player
-      if (video.type === "youtube") {
-        container.innerHTML = `<iframe id="mainVideo" src="https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0" allowfullscreen allow="autoplay" style="width:100%; height:500px; border-radius:8px; background:#000; border:none;"></iframe>`;
+      // YouTube logic removed - Directly create HTML5 video
+      container.innerHTML = `
+        <video id="mainVideo" controls autoplay playsinline preload="auto">
+          <source src="${video.videoUrl}" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      `;
+
+      const media = document.getElementById("mainVideo");
+
+      // Fit player to video ratio
+      if (media.readyState >= 1) {
+        fitPlayerToVideo();
       } else {
-        // Simple HTML5 video element - no Video.js dependency for playback
-        container.innerHTML = `
-          <video id="mainVideo" controls autoplay playsinline
-                 style="width:100%; height:500px; border-radius:8px; background:#000; object-fit:contain;">
-            <source src="${video.videoUrl}" type="video/mp4">
-            Your browser does not support the video tag.
-          </video>
-        `;
-        
-        // Try to play the video
-        const vid = document.getElementById('mainVideo');
-        if (vid) {
-          vid.play().catch(function(err) {
-            console.log("Play error:", err);
-          });
-        }
+        media.addEventListener("loadedmetadata", fitPlayerToVideo, { once: true });
       }
 
-      // Download button setup
+      // Resize handler
+      window.removeEventListener("resize", fitPlayerToVideo);
+      window.addEventListener("resize", fitPlayerToVideo);
+
+      // Play video
+      media.play().catch(function (error) {
+        if (error.name !== "AbortError") {
+          console.error("Video play error:", error);
+        }
+      });
+
+      // Download button setup - YouTube logic removed
       downloadSection.style.display = "block";
-      if (video.type === "youtube") {
-        downloadBtn.href = `https://www.youtube.com/watch?v=${video.youtubeId}`;
-        downloadBtn.download = "";
-      } else {
-        downloadBtn.href = video.videoUrl;
-        downloadBtn.download = (video.title || "video") + ".mp4";
-      }
+      downloadBtn.href = video.videoUrl;
+      downloadBtn.download = (video.title || "video") + ".mp4";
 
       // Show Parts if available
       if (video.parts && video.parts.length > 0) {
@@ -407,13 +433,24 @@
 
       modal.classList.add('active');
       setVideoUrl(video._shareId);
+
+      // Fit player after modal is open
+      fitPlayerToVideo();
     }
 
     function closePlayer() {
+      window.removeEventListener("resize", fitPlayerToVideo);
+
+      const media = document.getElementById("mainVideo");
+      if (media) {
+        media.pause();
+      }
+
       if (currentPlayer) {
         currentPlayer.dispose();
         currentPlayer = null;
       }
+
       document.getElementById('playerModal').classList.remove('active');
       document.getElementById('playerContainer').innerHTML = "";
       document.getElementById('downloadSection').style.display = "none";
