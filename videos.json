@@ -3,6 +3,22 @@
     {
       "title": "Sample Video 1",
       "type": "video",
+      "videoUrl": "https://cdn2.slicedrivp.com/videos/18649.mp4",
+      "thumbnail": "https://i.postimg.cc/W15kC1ph/Screenshot-2026-12-08-190008.png"
+      "title": "Sample Video 2",
+      "type": "video",
+      "videoUrl": "https://cdn2.slicedrivp.com/videos/18649.mp4",
+      "thumbnail": "https://picsum.photos/1600/900?random=22""
+      "title": "Sample Video 1",
+      "type": "video",
+      "videoUrl": "https://example.com/video1.mp4",
+      "thumbnail": "https://example.com/thumb1.jpg"
+      "title": "Sample Video 1",
+      "type": "video",
+      "videoUrl": "https://example.com/video1.mp4",
+      "thumbnail": "https://example.com/thumb1.jpg"
+      "title": "Sample Video 1",
+      "type": "video",
       "videoUrl": "https://example.com/video1.mp4",
       "thumbnail": "https://example.com/thumb1.jpg"
     }
