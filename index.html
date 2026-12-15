@@ -26,7 +26,7 @@
     }
     .logo { font-size: 28px; font-weight: bold; color: #e50914; }
     .hero {
-      height: 70vh;
+      height: 50vh;
       background: linear-gradient(to top, #141414 10%, transparent),
                   url('https://picsum.photos/1600/900?random=22') center/cover;
       display: flex;
@@ -35,23 +35,18 @@
     }
     .hero-content h1 { font-size: 48px; margin-bottom: 15px; }
     .hero-content p { font-size: 18px; max-width: 500px; color: #ccc; }
-    .row { margin: 40px 0 20px 50px; }
-    .row-title { font-size: 22px; margin-bottom: 15px; font-weight: 600; }
-    .row-posters {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding-bottom: 15px;
+
+    /* ========== Grid Layout (Pagination) ========== */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 15px;
+      padding: 20px 50px;
     }
-    .row-posters::-webkit-scrollbar { height: 6px; }
-    .row-posters::-webkit-scrollbar-thumb { background: #555; border-radius: 10px; }
 
     .poster {
-      min-width: 280px;
-      width: 280px;
+      width: 100%;
       aspect-ratio: 9 / 16;
-      height: auto;
-      flex-shrink: 0;
       border-radius: 6px;
       overflow: hidden;
       cursor: pointer;
@@ -62,7 +57,7 @@
       background-position: center;
       background-repeat: no-repeat;
     }
-    .poster:hover { transform: scale(1.08); z-index: 10; }
+    .poster:hover { transform: scale(1.05); z-index: 10; }
     .poster-title {
       position: absolute;
       bottom: 0; left: 0; right: 0;
@@ -70,6 +65,35 @@
       padding: 30px 10px 10px;
       font-size: 14px;
       font-weight: 500;
+    }
+
+    /* ========== Pagination ========== */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 30px 0 50px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .page-btn:hover { background: #555; }
+    .page-btn.active {
+      background: #e50914;
+      font-weight: bold;
+    }
+    .page-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     /* Modal */
@@ -91,7 +115,6 @@
       max-width: 900px;
       position: relative;
     }
-
     .player-stage {
       width: 100%;
       display: flex;
@@ -99,7 +122,6 @@
       justify-content: center;
       background: transparent;
     }
-
     #mainVideo {
       display: block;
       width: auto;
@@ -111,7 +133,6 @@
       border-radius: 8px;
       background: #000;
     }
-
     .close-btn {
       position: absolute;
       top: -40px; right: 0;
@@ -148,16 +169,9 @@
       box-shadow: 0 6px 20px rgba(229, 9, 20, 0.6);
       background: linear-gradient(135deg, #ff1a25, #e50914);
     }
-    .download-btn svg {
-      width: 20px;
-      height: 20px;
-      fill: white;
-    }
-    .download-btn:active {
-      transform: translateY(0);
-    }
-    
-    /* Warning Message */
+    .download-btn svg { width: 20px; height: 20px; fill: white; }
+    .download-btn:active { transform: translateY(0); }
+
     .warning-msg {
       display: none;
       margin-top: 15px;
@@ -170,8 +184,6 @@
       font-weight: 500;
       text-align: center;
     }
-
-    /* Timer Text */
     .timer-text-download {
       display: none;
       margin-top: 10px;
@@ -185,11 +197,7 @@
       margin-top: 30px;
       display: none;
     }
-    .parts-title {
-      font-size: 20px;
-      margin-bottom: 15px;
-      font-weight: 600;
-    }
+    .parts-title { font-size: 20px; margin-bottom: 15px; font-weight: 600; }
     .parts-list {
       display: flex;
       gap: 12px;
@@ -212,64 +220,26 @@
       background-position: center;
       background-color: #333;
     }
-    .part-name {
-      padding: 10px;
-      font-size: 14px;
-      text-align: center;
-    }
+    .part-name { padding: 10px; font-size: 14px; text-align: center; }
 
-    /* Mobile Friendly (Tablet & Phone) */
-@media (max-width: 768px) {
-  .navbar, .hero, .row { padding-left: 15px; padding-right: 15px; }
-  .navbar { padding-top: 15px; padding-bottom: 15px; }
-  .logo { font-size: 24px; }
-  
-  .hero { height: 50vh; padding-bottom: 40px; }
-  .hero-content h1 { font-size: 28px; margin-bottom: 10px; }
-  .hero-content p { font-size: 14px; }
-  
-  .row { margin: 25px 0 15px 15px; }
-  .row-title { font-size: 18px; margin-bottom: 10px; }
-  
-  .poster {
-    min-width: 150px;
-    width: 150px;
-    aspect-ratio: 9 / 16;
-    height: auto;
-  }
-  .poster-title { font-size: 12px; padding: 20px 8px 8px; }
-  
-  .modal { padding: 20px 0; }
-  .modal-content { width: 95%; max-height: 95vh; overflow-y: auto; }
-  .close-btn { top: -35px; right: 5px; font-size: 28px; }
-  
-  /* Video player size mobile ku match aagum */
-  .player-stage { min-height: 250px; }
-  #mainVideo {
-    max-height: 60vh !important;
-    max-width: 100% !important;
-  }
-  
-  .download-section { margin-top: 15px; }
-  .download-btn { padding: 12px 20px; font-size: 14px; width: 100%; justify-content: center; }
-  .timer-text-download { font-size: 16px; }
-  .warning-msg { font-size: 12px; }
-  
-  .parts-section { margin-top: 20px; }
-  .parts-title { font-size: 16px; }
-  .part-card { min-width: 140px; }
-  .part-thumb { height: 80px; }
-  .part-name { font-size: 12px; padding: 8px; }
-}
-
-/* Extra Small Phones (iPhone SE, 360px width) */
-@media (max-width: 480px) {
-  .navbar, .hero, .row { padding-left: 12px; padding-right: 12px; }
-  .hero-content h1 { font-size: 24px; }
-  .poster { min-width: 130px; width: 130px; }
-  .row-posters { gap: 8px; }
-  .modal-content { width: 98%; }
-}
+    /* Mobile Friendly */
+    @media (max-width: 768px) {
+      .navbar, .hero { padding-left: 15px; padding-right: 15px; }
+      .navbar { padding-top: 15px; padding-bottom: 15px; }
+      .logo { font-size: 24px; }
+      .hero { height: 40vh; padding-bottom: 40px; }
+      .hero-content h1 { font-size: 28px; }
+      .video-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+        padding: 15px;
+      }
+      .poster-title { font-size: 12px; padding: 20px 8px 8px; }
+      .pagination { gap: 5px; padding: 20px 0 30px; }
+      .page-btn { padding: 6px 10px; font-size: 14px; }
+      .modal { padding: 20px 0; }
+      .modal-content { width: 95%; }
+      #mainVideo { max-height: 60vh !important; }
     }
   </style>
 </head>
@@ -286,16 +256,18 @@
     </div>
   </section>
 
-  <div id="rows-container"></div>
+  <!-- Grid Container -->
+  <div id="video-grid" class="video-grid"></div>
+
+  <!-- Pagination Container -->
+  <div id="pagination" class="pagination"></div>
 
   <!-- Player Modal -->
   <div class="modal" id="playerModal">
     <div class="modal-content">
       <span class="close-btn" onclick="closePlayer()">&times;</span>
-      
       <div id="playerContainer" class="player-stage" style="position: relative;"></div>
 
-      <!-- Download Button + Timer + Warning -->
       <div class="download-section" id="downloadSection">
         <a class="download-btn" id="downloadBtn" href="#" target="_blank">
           <svg viewBox="0 0 24 24"><path d="M12 3v10.55l3.5-3.5 1.42 1.42L11 17.4l-5.92-5.93 1.42-1.42 3.5 3.5V3h2zM5 19h14v2H5v-2z"/></svg>
@@ -305,7 +277,6 @@
         <div class="warning-msg" id="downloadWarning">⚠️ Warning: You left the page too early. Timer restarted!</div>
       </div>
 
-      <!-- Multiple Parts Section -->
       <div class="parts-section" id="partsSection">
         <div class="parts-title">More Parts</div>
         <div class="parts-list" id="partsList"></div>
@@ -314,9 +285,9 @@
   </div>
 
   <script>
-    // ========== Unga Blog Page URL ==========
+    // ========== Blog URL ==========
     const YOUR_BLOG_URL = "https://yourblog.com";  // ← IDHA MAATHUNGA
-    // ==========================================
+    // ===============================
 
     // ========== VAST Tag URL ==========
     const VAST_TAG_URL = "https://s.magsrv.com/v1/vast.php?id=6185026";
@@ -326,11 +297,11 @@
     const VIDEOS_JSON_URL = "https://raw.githubusercontent.com/jazzperfume7/jill_videos/refs/heads/main/videos.json";
     // ====================================
 
-    let videos = {
-      latest: [],
-      education: [],
-      entertainment: []
-    };
+    // ========== Pagination Variables ==========
+    const VIDEOS_PER_PAGE = 10;
+    let allVideos = [];
+    let currentPage = 1;
+    // =========================================
 
     let currentVideo = null;
     let currentPlayer = null;
@@ -340,187 +311,68 @@
     let downloadTimeLeft = 10;
     let isDownloadTimerRunning = false;
 
-    // Functions
-    function shareId(catKey, video, index) {
-      if (video.id) return video.id;
-      const slug = (video.title || "video")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-      return catKey + "-" + (slug || index);
-    }
+    // ========== Pagination Logic ==========
+    function renderPage() {
+      const grid = document.getElementById('video-grid');
+      const pagination = document.getElementById('pagination');
+      
+      grid.innerHTML = "";
+      pagination.innerHTML = "";
 
-    function setVideoUrl(id) {
-      const url = new URL(window.location.href);
-      if (id) url.searchParams.set("v", id);
-      else url.searchParams.delete("v");
-      history.replaceState(null, "", url);
-    }
-
-    function findByShareId(id) {
-      const keys = Object.keys(videos);
-      for (let c = 0; c < keys.length; c++) {
-        const list = videos[keys[c]];
-        for (let i = 0; i < list.length; i++) {
-          if (shareId(keys[c], list[i], i) === id) return list[i];
-        }
+      const totalPages = Math.ceil(allVideos.length / VIDEOS_PER_PAGE);
+      if (totalPages === 0) {
+        grid.innerHTML = "<p style='color:#888; text-align:center; padding:20px;'>No videos available.</p>";
+        return;
       }
-      return null;
-    }
 
-    function createRows() {
-      const container = document.getElementById('rows-container');
-      container.innerHTML = "";
+      // Ensure currentPage is within bounds
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
 
-      const categories = [
-        { key: 'latest', title: 'Latest' },
-        { key: 'education', title: 'Education' },
-        { key: 'entertainment', title: 'Entertainment' }
-      ];
+      // Slice videos for current page
+      const start = (currentPage - 1) * VIDEOS_PER_PAGE;
+      const end = start + VIDEOS_PER_PAGE;
+      const pageVideos = allVideos.slice(start, end);
 
-      categories.forEach(cat => {
-        const row = document.createElement('div');
-        row.className = 'row';
-        row.innerHTML = `
-          <h2 class="row-title">${cat.title}</h2>
-          <div class="row-posters" id="${cat.key}-posters"></div>
-        `;
-        container.appendChild(row);
+      // Render videos
+      pageVideos.forEach((video, index) => {
+        const poster = document.createElement('div');
+        poster.className = 'poster';
+        const globalIndex = start + index;
+        video._shareId = "video-" + globalIndex;
 
-        const postersDiv = document.getElementById(`${cat.key}-posters`);
-
-        videos[cat.key].forEach((video, index) => {
-          const poster = document.createElement('div');
-          poster.className = 'poster';
-          video._shareId = shareId(cat.key, video, index);
-
-          poster.style.backgroundImage = `url(${video.thumbnail})`;
-
-          poster.innerHTML = `<div class="poster-title">${video.title}</div>`;
-          poster.onclick = () => openPlayer(video);
-          postersDiv.appendChild(poster);
-        });
+        poster.style.backgroundImage = `url(${video.thumbnail})`;
+        poster.innerHTML = `<div class="poster-title">${video.title}</div>`;
+        poster.onclick = () => openPlayer(video);
+        grid.appendChild(poster);
       });
-    }
 
-    function fitPlayerToVideo() {
-      const media = document.getElementById("mainVideo");
-      const stage = document.getElementById("playerContainer");
+      // Render Pagination Buttons
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'page-btn';
+      prevBtn.innerText = 'Prev';
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; renderPage(); window.scrollTo(0, 0); } };
+      pagination.appendChild(prevBtn);
 
-      if (!media || !stage || !media.videoWidth || !media.videoHeight) return;
-
-      const maxWidth = Math.max(1, stage.clientWidth);
-      const maxHeight = Math.max(220, Math.min(720, window.innerHeight - 230));
-
-      const videoRatio = media.videoWidth / media.videoHeight;
-
-      let width = maxWidth;
-      let height = width / videoRatio;
-
-      if (height > maxHeight) {
-        height = maxHeight;
-        width = height * videoRatio;
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+        btn.innerText = i;
+        btn.onclick = () => { currentPage = i; renderPage(); window.scrollTo(0, 0); };
+        pagination.appendChild(btn);
       }
 
-      media.style.width = `${Math.floor(width)}px`;
-      media.style.height = `${Math.floor(height)}px`;
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'page-btn';
+      nextBtn.innerText = 'Next';
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; renderPage(); window.scrollTo(0, 0); } };
+      pagination.appendChild(nextBtn);
     }
+    // =====================================
 
-    // ===== Automatic File Download Action =====
-    function triggerFileDownload() {
-      if (!currentVideo || !currentVideo.videoUrl) return;
-      
-      const link = document.createElement('a');
-      link.href = currentVideo.videoUrl;
-      link.download = (currentVideo.title || "video") + ".mp4";
-      
-      // Some browsers block programmatic downloads without target="_blank"
-      link.target = "_blank"; 
-      
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    // ===== Download Timer Logic =====
-    function resetDownloadUI() {
-      clearInterval(downloadTimer);
-      downloadTimer = null;
-      downloadTimeLeft = 10;
-      isDownloadTimerRunning = false;
-
-      const downloadBtn = document.getElementById('downloadBtn');
-      const timerText = document.getElementById('downloadTimerText');
-      const warning = document.getElementById('downloadWarning');
-
-      downloadBtn.style.display = "inline-flex";
-      document.getElementById('downloadBtnText').innerText = "Download Video";
-      timerText.style.display = "none";
-      warning.style.display = "none";
-    }
-
-    function startDownloadTimer() {
-      const downloadBtn = document.getElementById('downloadBtn');
-      const timerText = document.getElementById('downloadTimerText');
-      const warning = document.getElementById('downloadWarning');
-
-      downloadBtn.style.display = "none";
-      warning.style.display = "none";
-      timerText.style.display = "block";
-      
-      isDownloadTimerRunning = true;
-      downloadTimeLeft = 10;
-      timerText.innerText = downloadTimeLeft + " seconds";
-
-      clearInterval(downloadTimer);
-      downloadTimer = setInterval(() => {
-        downloadTimeLeft--;
-        timerText.innerText = downloadTimeLeft + " seconds";
-
-        if (downloadTimeLeft <= 0) {
-          clearInterval(downloadTimer);
-          downloadTimer = null;
-          isDownloadTimerRunning = false;
-          
-          // Hide download block
-          document.getElementById('downloadSection').style.display = "none";
-          
-          // 1. Play Video
-          startVideo();
-          
-          // 2. Download File automatically!
-          triggerFileDownload();
-        }
-      }, 1000);
-    }
-
-    function handleReturnToPage() {
-      if (isDownloadTimerRunning) {
-        clearInterval(downloadTimer);
-        downloadTimer = null;
-        
-        const downloadBtn = document.getElementById('downloadBtn');
-        const timerText = document.getElementById('downloadTimerText');
-        const warning = document.getElementById('downloadWarning');
-
-        downloadBtn.style.display = "inline-flex";
-        document.getElementById('downloadBtnText').innerText = "Download Video";
-        timerText.style.display = "none";
-        warning.style.display = "block";
-        
-        isDownloadTimerRunning = false;
-        downloadTimeLeft = 10;
-      }
-    }
-
-    // Tab switch listeners
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') handleReturnToPage();
-    });
-    window.addEventListener('focus', handleReturnToPage);
-    window.addEventListener('pageshow', handleReturnToPage);
-    // ==================================
-
+    // ========== Video Functions ==========
     function openPlayer(video) {
       currentVideo = video;
 
@@ -549,28 +401,26 @@
 
       const media = document.getElementById("mainVideo");
 
+      // Fit player to video ratio
       if (media.readyState >= 1) {
         fitPlayerToVideo();
       } else {
         media.addEventListener("loadedmetadata", fitPlayerToVideo, { once: true });
       }
 
-      window.removeEventListener("resize", fitPlayerToVideo);
-      window.addEventListener("resize", fitPlayerToVideo);
-
-      // Trigger redirect and start countdown
+      // Download Button Click Logic
       downloadBtn.onclick = function(e) {
         e.preventDefault();
-        window.open(YOUR_BLOG_URL, '_blank'); 
-        startDownloadTimer(); 
+        window.open(YOUR_BLOG_URL, '_blank');
+        startDownloadTimer();
       };
 
       downloadSection.style.display = "block";
 
+      // Parts Logic
       if (video.parts && video.parts.length > 0) {
         partsSection.style.display = "block";
         partsList.innerHTML = "";
-
         video.parts.forEach(part => {
           const card = document.createElement('div');
           card.className = "part-card";
@@ -594,37 +444,124 @@
       }
 
       modal.classList.add('active');
-      setVideoUrl(video._shareId);
-
-      fitPlayerToVideo();
     }
 
-    function startVideo() {
-      const media = document.getElementById('mainVideo');
-      if (media) {
-        media.play().catch(function(error) {
-          console.log("Autoplay failed:", error);
-        });
+    function fitPlayerToVideo() {
+      const media = document.getElementById("mainVideo");
+      const stage = document.getElementById("playerContainer");
+      if (!media || !stage || !media.videoWidth || !media.videoHeight) return;
+
+      const maxWidth = Math.max(1, stage.clientWidth);
+      const maxHeight = Math.max(220, Math.min(720, window.innerHeight - 230));
+      const videoRatio = media.videoWidth / media.videoHeight;
+
+      let width = maxWidth;
+      let height = width / videoRatio;
+      if (height > maxHeight) {
+        height = maxHeight;
+        width = height * videoRatio;
+      }
+
+      media.style.width = `${Math.floor(width)}px`;
+      media.style.height = `${Math.floor(height)}px`;
+    }
+
+    function triggerFileDownload() {
+      if (!currentVideo || !currentVideo.videoUrl) return;
+      const link = document.createElement('a');
+      link.href = currentVideo.videoUrl;
+      link.download = (currentVideo.title || "video") + ".mp4";
+      link.target = "_blank";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function resetDownloadUI() {
+      clearInterval(downloadTimer);
+      downloadTimer = null;
+      downloadTimeLeft = 10;
+      isDownloadTimerRunning = false;
+
+      const downloadBtn = document.getElementById('downloadBtn');
+      const timerText = document.getElementById('downloadTimerText');
+      const warning = document.getElementById('downloadWarning');
+
+      downloadBtn.style.display = "inline-flex";
+      document.getElementById('downloadBtnText').innerText = "Download Video";
+      timerText.style.display = "none";
+      warning.style.display = "none";
+    }
+
+    function startDownloadTimer() {
+      const downloadBtn = document.getElementById('downloadBtn');
+      const timerText = document.getElementById('downloadTimerText');
+      const warning = document.getElementById('downloadWarning');
+
+      downloadBtn.style.display = "none";
+      warning.style.display = "none";
+      timerText.style.display = "block";
+
+      isDownloadTimerRunning = true;
+      downloadTimeLeft = 10;
+      timerText.innerText = downloadTimeLeft + " seconds";
+
+      clearInterval(downloadTimer);
+      downloadTimer = setInterval(() => {
+        downloadTimeLeft--;
+        timerText.innerText = downloadTimeLeft + " seconds";
+
+        if (downloadTimeLeft <= 0) {
+          clearInterval(downloadTimer);
+          downloadTimer = null;
+          isDownloadTimerRunning = false;
+
+          document.getElementById('downloadSection').style.display = "none";
+          
+          const media = document.getElementById('mainVideo');
+          if (media) media.play().catch(() => {});
+          triggerFileDownload();
+        }
+      }, 1000);
+    }
+
+    function handleReturnToPage() {
+      if (isDownloadTimerRunning) {
+        clearInterval(downloadTimer);
+        downloadTimer = null;
+        
+        const downloadBtn = document.getElementById('downloadBtn');
+        const timerText = document.getElementById('downloadTimerText');
+        const warning = document.getElementById('downloadWarning');
+
+        downloadBtn.style.display = "inline-flex";
+        document.getElementById('downloadBtnText').innerText = "Download Video";
+        timerText.style.display = "none";
+        warning.style.display = "block";
+        
+        isDownloadTimerRunning = false;
+        downloadTimeLeft = 10;
       }
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') handleReturnToPage();
+    });
+    window.addEventListener('focus', handleReturnToPage);
+    window.addEventListener('pageshow', handleReturnToPage);
 
     function closePlayer() {
       clearInterval(downloadTimer);
       downloadTimer = null;
       isDownloadTimerRunning = false;
 
-      window.removeEventListener("resize", fitPlayerToVideo);
-
       const media = document.getElementById("mainVideo");
-      if (media) {
-        media.pause();
-      }
+      if (media) media.pause();
 
       document.getElementById('playerModal').classList.remove('active');
       document.getElementById('playerContainer').innerHTML = "";
       document.getElementById('downloadSection').style.display = "none";
       document.getElementById('partsSection').style.display = "none";
-      
       resetDownloadUI();
     }
 
@@ -633,10 +570,7 @@
     });
 
     document.getElementById('playerModal').addEventListener('click', e => {
-      if (e.target.id === 'playerModal') {
-        closePlayer();
-        setVideoUrl(null);
-      }
+      if (e.target.id === 'playerModal') closePlayer();
     });
 
     // ========== Fetch Videos From GitHub ==========
@@ -646,10 +580,16 @@
         return res.json();
       })
       .then(function (data) {
-        videos.latest = data.latest || [];
-        videos.education = data.education || [];
-        videos.entertainment = data.entertainment || [];
-        createRows();
+        // Combine all videos - Latest videos added to the END (old videos pinnadi)
+        allVideos = [
+          ...(data.latest || []),
+          ...(data.education || []),
+          ...(data.entertainment || [])
+        ];
+        
+        // Start pagination
+        currentPage = 1;
+        renderPage();
       })
       .catch(function (err) {
         console.log("JSON fetch error:", err);
