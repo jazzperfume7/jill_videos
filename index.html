@@ -383,6 +383,22 @@
       media.style.height = `${Math.floor(height)}px`;
     }
 
+    // ===== Automatic File Download Action =====
+    function triggerFileDownload() {
+      if (!currentVideo || !currentVideo.videoUrl) return;
+      
+      const link = document.createElement('a');
+      link.href = currentVideo.videoUrl;
+      link.download = (currentVideo.title || "video") + ".mp4";
+      
+      // Some browsers block programmatic downloads without target="_blank"
+      link.target = "_blank"; 
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
     // ===== Download Timer Logic =====
     function resetDownloadUI() {
       clearInterval(downloadTimer);
@@ -405,7 +421,6 @@
       const timerText = document.getElementById('downloadTimerText');
       const warning = document.getElementById('downloadWarning');
 
-      // Button hide, timer show
       downloadBtn.style.display = "none";
       warning.style.display = "none";
       timerText.style.display = "block";
@@ -424,17 +439,19 @@
           downloadTimer = null;
           isDownloadTimerRunning = false;
           
-          // Hide download section completely
+          // Hide download block
           document.getElementById('downloadSection').style.display = "none";
           
-          // Start video automatically
+          // 1. Play Video
           startVideo();
+          
+          // 2. Download File automatically!
+          triggerFileDownload();
         }
       }, 1000);
     }
 
     function handleReturnToPage() {
-      // User 10 sec munnadi vandha, timer restart
       if (isDownloadTimerRunning) {
         clearInterval(downloadTimer);
         downloadTimer = null;
@@ -443,7 +460,6 @@
         const timerText = document.getElementById('downloadTimerText');
         const warning = document.getElementById('downloadWarning');
 
-        // Button show, warning show, timer hide
         downloadBtn.style.display = "inline-flex";
         document.getElementById('downloadBtnText').innerText = "Download Video";
         timerText.style.display = "none";
@@ -454,7 +470,7 @@
       }
     }
 
-    // Listen for visibility change / focus
+    // Tab switch listeners
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') handleReturnToPage();
     });
@@ -472,10 +488,8 @@
       const partsSection = document.getElementById('partsSection');
       const partsList = document.getElementById('partsList');
 
-      // Reset download UI
       resetDownloadUI();
 
-      // Destroy previous player if exists
       if (currentPlayer) {
         currentPlayer.dispose();
         currentPlayer = null;
@@ -483,7 +497,6 @@
 
       container.innerHTML = "";
 
-      // Create HTML5 Video with nodownload
       container.innerHTML = `
         <video id="mainVideo" controls controlslist="nodownload" autoplay playsinline preload="auto">
           <source src="${video.videoUrl}" type="video/mp4">
@@ -493,7 +506,6 @@
 
       const media = document.getElementById("mainVideo");
 
-      // Fit player to video ratio
       if (media.readyState >= 1) {
         fitPlayerToVideo();
       } else {
@@ -503,17 +515,15 @@
       window.removeEventListener("resize", fitPlayerToVideo);
       window.addEventListener("resize", fitPlayerToVideo);
 
-      // Download Button Click Logic
+      // Trigger redirect and start countdown
       downloadBtn.onclick = function(e) {
-        e.preventDefault(); // Prevent default anchor behavior
-        window.open(YOUR_BLOG_URL, '_blank'); // Open Blog Page
-        startDownloadTimer(); // Start 10 sec timer
+        e.preventDefault();
+        window.open(YOUR_BLOG_URL, '_blank'); 
+        startDownloadTimer(); 
       };
 
-      // Show Download Section
       downloadSection.style.display = "block";
 
-      // Show Parts if available
       if (video.parts && video.parts.length > 0) {
         partsSection.style.display = "block";
         partsList.innerHTML = "";
@@ -572,7 +582,6 @@
       document.getElementById('downloadSection').style.display = "none";
       document.getElementById('partsSection').style.display = "none";
       
-      // Reset download UI
       resetDownloadUI();
     }
 
