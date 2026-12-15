@@ -218,15 +218,58 @@
       text-align: center;
     }
 
-    @media (max-width: 768px) {
-      .navbar, .hero, .row { padding-left: 20px; padding-right: 20px; }
-      .hero-content h1 { font-size: 32px; }
-      .poster {
-        min-width: 160px;
-        height: 160px;
-        aspect-ratio: 9 / 16;
-        height: auto;
-      }
+    /* Mobile Friendly (Tablet & Phone) */
+@media (max-width: 768px) {
+  .navbar, .hero, .row { padding-left: 15px; padding-right: 15px; }
+  .navbar { padding-top: 15px; padding-bottom: 15px; }
+  .logo { font-size: 24px; }
+  
+  .hero { height: 50vh; padding-bottom: 40px; }
+  .hero-content h1 { font-size: 28px; margin-bottom: 10px; }
+  .hero-content p { font-size: 14px; }
+  
+  .row { margin: 25px 0 15px 15px; }
+  .row-title { font-size: 18px; margin-bottom: 10px; }
+  
+  .poster {
+    min-width: 150px;
+    width: 150px;
+    aspect-ratio: 9 / 16;
+    height: auto;
+  }
+  .poster-title { font-size: 12px; padding: 20px 8px 8px; }
+  
+  .modal { padding: 20px 0; }
+  .modal-content { width: 95%; max-height: 95vh; overflow-y: auto; }
+  .close-btn { top: -35px; right: 5px; font-size: 28px; }
+  
+  /* Video player size mobile ku match aagum */
+  .player-stage { min-height: 250px; }
+  #mainVideo {
+    max-height: 60vh !important;
+    max-width: 100% !important;
+  }
+  
+  .download-section { margin-top: 15px; }
+  .download-btn { padding: 12px 20px; font-size: 14px; width: 100%; justify-content: center; }
+  .timer-text-download { font-size: 16px; }
+  .warning-msg { font-size: 12px; }
+  
+  .parts-section { margin-top: 20px; }
+  .parts-title { font-size: 16px; }
+  .part-card { min-width: 140px; }
+  .part-thumb { height: 80px; }
+  .part-name { font-size: 12px; padding: 8px; }
+}
+
+/* Extra Small Phones (iPhone SE, 360px width) */
+@media (max-width: 480px) {
+  .navbar, .hero, .row { padding-left: 12px; padding-right: 12px; }
+  .hero-content h1 { font-size: 24px; }
+  .poster { min-width: 130px; width: 130px; }
+  .row-posters { gap: 8px; }
+  .modal-content { width: 98%; }
+}
     }
   </style>
 </head>
